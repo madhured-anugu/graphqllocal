@@ -1,0 +1,42 @@
+version: '3.8'
+services:
+  # GraphQL API
+  graphql-api:
+    build: .
+    ports:
+      - "5001:5000"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:5000
+
+  # BWO-24 UI App
+  bwo-24-ui:
+    image: nginx:alpine
+    ports:
+      - "4201:80"
+    volumes:
+      - ./ui-apps/bwo-24:/usr/share/nginx/html
+    depends_on:
+      - graphql-api
+
+  # BWO-25 UI App
+  bwo-25-ui:
+    image: nginx:alpine
+    ports:
+      - "4202:80"
+    volumes:
+      - ./ui-apps/bwo-25:/usr/share/nginx/html
+    depends_on:
+      - graphql-api
+
+  # Companion UI App
+  companion-ui:
+    image: nginx:alpine
+    ports:
+      - "4203:80"
+    volumes:
+      - ./ui-apps/companion:/usr/share/nginx/html
+    depends_on:
+      - graphql-api
